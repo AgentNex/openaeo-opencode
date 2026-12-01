@@ -1,56 +1,53 @@
-# OpenAEO for OpenCode
+# OpenAEO — universal agent skill
 
 Free, open-source AEO (answer engine optimization): how to get your product recommended when buyers ask ChatGPT, Claude, Gemini, Perplexity, Copilot or Google AI what to use.
 
-This repository is an **unofficial OpenCode port** of the excellent [OpenAEO skill by Jam](https://github.com/wespreadjam/openaeo) (MIT). The audit method, knowledge base and Python helpers are upstream's work. What changed here is the agent plumbing: Claude Code plugin/slash-command assumptions are replaced with OpenCode skill discovery, `opencode run` clean runs, provider/model-neutral language, and OpenCode MCP syntax. See [docs/OPENCODE-ADAPTATION.md](docs/OPENCODE-ADAPTATION.md) for the full reverse-engineered mapping.
+This is an **unofficial, model-agnostic port** of the excellent [OpenAEO skill by Jam](https://github.com/wespreadjam/openaeo) (MIT), packaged with [the open agent skills CLI](https://github.com/vercel-labs/skills). The audit method, knowledge base and Python helpers are upstream's work; the Claude Code plugin/slash-command assumptions were removed so the skill works in any coding agent. See [docs/OPENCODE-ADAPTATION.md](docs/OPENCODE-ADAPTATION.md) for the reverse-engineered mapping.
 
-No API keys, no paid tools, no dashboard. Works with any model OpenCode can use.
+No API keys, no paid tools, no dashboard. Works with any model your coding agent uses.
 
-## Two things live here
+## Install in one line
 
-1. **The skill** — `.opencode/skills/openaeo/`: a full AEO audit your coding agent runs, ending in a ranked fix list.
-2. **The knowledge base** — `knowledge/`: the method, case studies and playbooks. Usable without the skill.
+Requires Node.js 22.20 or later. Run from your project:
 
-## Install in OpenCode
+```bash
+npx skills add AgentNex/openaeo-opencode
+```
 
-OpenCode v2 auto-discovers skills at `.opencode/skills/<id>/`, `~/.config/opencode/skills/<id>/`, and the compatibility paths `~/.agents/skills/<id>/` and `~/.claude/skills/<id>/`. The skill id comes from the directory name, so keep the folder named `openaeo`.
+The CLI discovers `skills/openaeo/`, lets you choose the coding agents (OpenCode, Claude Code, Codex, Cursor, Gemini CLI and [75+ more](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)), and installs into the correct per-agent directory. Add `-g` for a global install, `-a opencode` to target one agent, or `--all` to install everywhere:
 
-Global install (available in every project):
+```bash
+npx skills add AgentNex/openaeo-opencode -g -a opencode -y
+npx skills add AgentNex/openaeo-opencode --skill openaeo --all
+npx skills add AgentNex/openaeo-opencode --list   # inspect before installing
+```
+
+Then just ask your agent: **"run an OpenAEO audit for example.com"**. There is no universal slash command; if the skill does not load, check your agent's skill directory (`npx skills list`). The skill never assumes the model is Claude and labels the engine by the model actually used.
+
+### Manual install (optional)
+
+The canonical skill is `skills/openaeo/`. Copy that folder into an agent's skills directory, for example:
 
 ```bash
 git clone https://github.com/AgentNex/openaeo-opencode.git
 mkdir -p ~/.config/opencode/skills
-cp -R openaeo-opencode/.opencode/skills/openaeo ~/.config/opencode/skills/
+cp -R openaeo-opencode/skills/openaeo ~/.config/opencode/skills/
 ```
 
-Project-local install:
+OpenCode also accepts `"skills": ["./skills"]` in `opencode.json` when this repo is present locally. Keep the folder named `openaeo` and its `references/` and `scripts/` together.
 
-```bash
-git clone https://github.com/AgentNex/openaeo-opencode.git
-mkdir -p <your-project>/.opencode/skills
-cp -R openaeo-opencode/.opencode/skills/openaeo <your-project>/.opencode/skills/
-```
+## Two things live here
 
-Or point OpenCode at the folder without copying, by adding a `skills` entry to any `opencode.json` / `opencode.jsonc`:
-
-```jsonc
-{
-  "$schema": "https://opencode.ai/config.json",
-  "skills": ["/absolute/path/to/openaeo-opencode/.opencode/skills"]
-}
-```
-
-Then just ask in OpenCode: **"run an OpenAEO audit for example.com"**. There is no slash command in the port; if the skill does not load, check the discovery paths above.
-
-Choose the model that will collect the automatic-engine answers with `opencode.json` (`"model": "provider/model"`) or per run with `opencode run --model provider/model`. The skill never assumes the model is Claude and labels the engine by the provider/model actually used.
+1. **The skill** — `skills/openaeo/`: a full AEO audit your coding agent runs, ending in a ranked fix list.
+2. **The knowledge base** — `knowledge/`: the method, case studies and playbooks. Usable without the skill.
 
 Helper scripts need Python 3 and nothing else. Run their tests with:
 
 ```bash
-python3 -I .opencode/skills/openaeo/scripts/tests/test_scripts.py
+python3 -I skills/openaeo/scripts/tests/test_scripts.py
 ```
 
-Structural checks for this port:
+Structural checks for this package:
 
 ```bash
 python3 scripts/validate_port.py
@@ -76,7 +73,7 @@ After the audit, open `aeo/report.md` for ranked fixes and `aeo/fixes/` for draf
 ## Repository layout
 
 ```
-.opencode/skills/openaeo/   # installable OpenCode skill (SKILL.md + references + scripts)
+skills/openaeo/             # canonical installable skill (SKILL.md + references + scripts)
 knowledge/method/           # upstream method and templates
 knowledge/playbooks/        # upstream how-tos
 knowledge/case-studies/     # upstream anonymised findings

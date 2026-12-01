@@ -1,27 +1,22 @@
 ---
 name: openaeo
-description: "Use when someone asks how their product shows up in ChatGPT, Claude, Gemini, Perplexity, Copilot or Google AI search, why AI recommends their competitors, or wants to do an AEO / GEO (AI search visibility) audit themselves. Runs a free one-pass audit in any OpenCode model: builds buyer questions, collects answers, scores mentions vs citations vs recommendations, checks facts and site readiness, and produces a ranked fix list. No API keys or paid tools."
-license: MIT
-metadata:
-  port: opencode
-  upstream: wespreadjam/openaeo
-  upstream-version: "1.2.1"
-  version: "1.2.1-opencode.1"
+description: "Use when someone asks how their product shows up in ChatGPT, Claude, Gemini, Perplexity, Copilot or Google AI search, why AI recommends their competitors, or wants to do an AEO / GEO (AI search visibility) audit themselves. Runs a free one-pass audit with your coding agent: builds buyer questions, collects answers, scores mentions vs citations vs recommendations, checks facts and site readiness, and produces a ranked fix list. No API keys or paid tools."
 ---
 
 # OpenAEO
 
 One honest AEO audit, done with your agent, free. It asks the configured AI model automatically and gives you a paste pack for ChatGPT, Gemini, Perplexity, Google AI Mode and Copilot, scores how you show up against your competitors, finds what AI gets wrong about you and why competitors win, ranks what to fix and drafts the fixes. Everything here works on its own. It's a snapshot of one day; doing it automatically every week, with history and the fixes shipped, is what Jam does (spreadjam.com).
 
-This is the OpenCode port of the OpenAEO skill. It runs in any model OpenCode can use — Anthropic, OpenAI, Google, local models, or anything else configured as a provider. Nothing in the method depends on a particular vendor.
+This skill works in any coding agent that loads `SKILL.md` files — OpenCode, Claude Code, Codex, Cursor, Gemini CLI and others — using whatever model that agent has configured. Nothing in the method depends on a particular vendor.
 
 ## Environment
 
-- Skill id is the directory name, `openaeo`. OpenCode discovers this folder at `.opencode/skills/openaeo/`, `~/.config/opencode/skills/openaeo/`, or any directory listed in the `skills` array of `opencode.json` / `opencode.jsonc`. Compatibility paths `~/.agents/skills/` and `~/.claude/skills/` also work.
+- Install once with `npx skills add AgentNex/openaeo-opencode`; the CLI places this folder into the skill directory of each agent you choose. For manual installs, copy `skills/openaeo/` into that agent's skills path (for OpenCode: `~/.config/opencode/skills/openaeo/` globally, or `.agents/skills/openaeo/` in a project). OpenCode also accepts `"skills": ["./skills"]` in `opencode.json`.
+- Skill id is the directory name, `openaeo`. Keep the folder name and the bundled `references/` and `scripts/` together.
 - Paths below are relative to this `SKILL.md` folder (`references/`, `scripts/`). The audit files go in an `aeo/` folder in the user's working directory.
 - The helper scripts need Python 3 and its standard library only — no pip install. Check them with `python3 -I <this folder>/scripts/tests/test_scripts.py`.
-- There is no slash command, plugin marketplace or `/plugin` install in OpenCode. The user invokes the skill by asking for an AEO audit, or by whatever skill-invocation mechanism their OpenCode setup provides. If the skill does not appear to be loaded, tell the user to check the discovery paths above rather than inventing a command.
-- Model selection is the user's: `opencode.json` may set `"model": "provider/model"`, and `opencode run --model provider/model` overrides it for one run. Never assume the model is Claude.
+- There is no universal slash command, plugin marketplace or `/plugin` install. Invoke the skill by asking for an AEO audit, or by whatever mechanism the user's agent provides. If the skill does not load, tell the user to check their agent's skill directory rather than inventing a command.
+- Model selection belongs to the user's agent. In OpenCode, `opencode.json` may set `"model": "provider/model"` and `opencode run --model provider/model` overrides it for one run; other agents have their own settings. Never assume the model is Claude.
 
 Everything goes in an `aeo/` folder in the working directory:
 
@@ -78,16 +73,16 @@ Read `references/prompts.md` and write `aeo/prompts.md`: 20 to 25 discovery prom
 
 ## Step 2: Collect answers
 
-**Automatic engine (any configured OpenCode model).** A subagent of the current session is not a clean user: it inherits the session's instructions, skills and memory, which can name the brand. The clean way is a separate `opencode run` from an empty temp folder, one per prompt, for example:
+**Automatic engine (the agent's configured model).** A subagent of the current session is not a clean user: it inherits the session's instructions, skills and memory, which can name the brand. The clean way is one separate non-interactive run per prompt from an empty temp folder. Use whatever clean-run command the user's agent provides; for example, in OpenCode:
 
 ```bash
 cd "$(mktemp -d)" && opencode run --model <provider/model> \
   "<prompt> Answer as you would for a user asking this. Use web search if you would normally. End with the URLs you used."
 ```
 
-Use the model the user has configured, or ask which `provider/model` to measure. If global instructions could still mention the brand, add `OPENCODE_CONFIG_DIR="$(mktemp -d)"` to the command to start with an empty global config (verify once that auth still works; if it doesn't, use a dedicated clean agent instead). Keep the run free of the brand's `aeo/` folder and other project context. Run it yourself if you can, or give the user the commands. If you instead use a subagent, give it only the prompt text and the instruction line, start it from an empty folder, and label the column "possibly contaminated (inherits local instructions and skills)" in the report.
+In an agent that offers a different non-interactive mode, use its equivalent with the same prompt and the same empty folder. Use the model the user has configured, or ask which model to measure. If global instructions could still mention the brand, isolate them (in OpenCode, `OPENCODE_CONFIG_DIR="$(mktemp -d)"` starts with an empty global config; verify once that auth still works, otherwise use a dedicated clean agent). Keep the run free of the brand's `aeo/` folder and other project context. Run it yourself if you can, or give the user the commands. If you instead use a subagent, give it only the prompt text and the instruction line, start it from an empty folder, and label the column "possibly contaminated (inherits local instructions and skills)" in the report.
 
-Save each reply yourself, word for word, to `aeo/answers/<engine-slug>/<id>.md`, where `<engine-slug>` is a short label of the provider/model you used (for example `claude-sonnet`, `gpt`, `gemini`, `local-llama`). Label this engine in the report with the exact provider/model and the suffix "(agent + web search)"; say plainly that it is close to, but not the same as, the consumer app. If the configured model is not a Claude model, don't write a "Claude" column — report the model you actually measured. If you can do neither a clean `opencode run` nor a subagent, skip the automatic engine rather than answer the prompts yourself, because you already know the brand.
+Save each reply yourself, word for word, to `aeo/answers/<engine-slug>/<id>.md`, where `<engine-slug>` is a short label of the model you used (for example `claude-sonnet`, `gpt`, `gemini`, `local-llama`). Label this engine in the report with the exact model and the suffix "(agent + web search)"; say plainly that it is close to, but not the same as, the consumer app. If the configured model is not a Claude model, don't write a "Claude" column — report the model you actually measured. If you cannot do a clean run or a subagent, skip the automatic engine rather than answer the prompts yourself, because you already know the brand.
 
 **ChatGPT, Gemini, Perplexity, Google AI Mode, Copilot (by hand).** Write `aeo/paste-pack.md`: one numbered block per prompt, ready to copy. Tell the user to:
 

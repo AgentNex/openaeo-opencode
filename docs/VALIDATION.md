@@ -7,7 +7,7 @@ Run against this port on 1 Dec 2026. Commands were executed in the port director
 | Check | Command | Result |
 | --- | --- | --- |
 | Port structure and Claude-Code residue | `python3 scripts/validate_port.py` | **PASS** — 10/10 checks: skill path, frontmatter parse, `name == openaeo`, `Use when` description (456 chars), license, 9 referenced paths exist, no Claude-Code-only commands, example config is valid JSON, 38 knowledge files preserved. |
-| Upstream helper tests | `python3 -I .opencode/skills/openaeo/scripts/tests/test_scripts.py` | **PASS** — `site_check fixture checks passed`, `score_answers fixture checks passed`, `jam_handoff fixture checks passed`, exit 0 under Python 3.14.10. |
+| Upstream helper tests | `python3 -I skills/openaeo/scripts/tests/test_scripts.py` | **PASS** — `site_check fixture checks passed`, `score_answers fixture checks passed`, `jam_handoff fixture checks passed`, exit 0 under Python 3.14.10. |
 | Python availability | `python3 --version` | Python 3.14.10. |
 | OpenCode CLI availability | `command -v opencode` | Not installed in the validation environment; CLI syntax verified from Context7 docs (`/anomalyco/opencode`), not executed. Marked **inferred from docs**. |
 
@@ -23,7 +23,8 @@ Run against this port on 1 Dec 2026. Commands were executed in the port director
 ## Environment consistency
 
 - Skill id comes from the directory name `openaeo`, not the frontmatter name (**seen** in Context7 skills doc). The directory is kept intact with `references/` and `scripts/`.
-- Discovery paths documented in README: `.opencode/skills/`, `~/.config/opencode/skills/`, `skills` array in `opencode.json(c)`, plus `~/.agents/skills/` and `~/.claude/skills/` compatibility.
+- The canonical layout is `skills/openaeo/SKILL.md`, which is in the CLI's documented discovery set (`skills/<name>/`). Frontmatter has only `name` and `description`.
+- Universal install is `npx skills add AgentNex/openaeo-opencode`; manual OpenCode options are `~/.config/opencode/skills/openaeo/`, `.agents/skills/openaeo/`, or `"skills": ["./skills"]` in `opencode.json(c)`.
 - `opencode run --model provider/model` and `opencode mcp add --url --header` come from fetched OpenCode CLI docs (**seen**); they were not run here.
 - `OPENCODE_CONFIG_DIR` isolation and `OPENCODE_DISABLE_PROJECT_CONFIG` come from fetched OpenCode source references (**seen**); users should verify auth once before relying on them.
 - No `allowed-tools` frontmatter: it is parsed but not enforced in the skills plugin (**seen**), so it would give a false sense of restriction.

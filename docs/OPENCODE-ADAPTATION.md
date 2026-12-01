@@ -28,7 +28,7 @@
 
 | Upstream behavior | OpenCode behavior | Why (evidence) | Verify |
 | --- | --- | --- | --- |
-| Plugin marketplace install | Skill directory at `.opencode/skills/openaeo/`, `~/.config/opencode/skills/openaeo/`, or `skills` array in `opencode.json` | OpenCode v2 discovers those roots; skill id is the directory name, not frontmatter (**seen**, docs/skills.mdx via Context7) | `python3 scripts/validate_port.py` |
+| Plugin marketplace install | Canonical portable skill at `skills/openaeo/`, installed with `npx skills add AgentNex/openaeo-opencode` into any supported agent; manual OpenCode paths remain available | The skills CLI discovers `skills/<name>/SKILL.md` and installs to each agent's directory; OpenCode also accepts `skills` array in `opencode.json` (**seen**, vercel-labs/skills docs via Context MCP + Context7) | `npx skills add AgentNex/openaeo-opencode --list`; `python3 scripts/validate_port.py` |
 | `/openaeo:openaeo` slash command | Ask "run an OpenAEO audit for …"; skill loads by description | OpenCode has a native `skill` tool; no plugin slash command in this port (**inferred** from docs) | Direct-trigger prompt test in docs/VALIDATION.md |
 | `claude -p` in a temp dir | `cd "$(mktemp -d)" && opencode run --model <provider/model> "..."` | `opencode run` is the documented non-interactive mode and accepts `--model` (**seen**, docs/cli/commands.mdx) | Dry-run the command with `--help`; no model invocation during validation |
 | Inherit-CLAUDE.md contamination warning | Empty cwd + optional `OPENCODE_CONFIG_DIR="$(mktemp -d)"` | That env var replaces the global config dir; `OPENCODE_DISABLE_PROJECT_CONFIG=1` skips project instructions (**seen**, config.ts and server-process.ts via Context7) | Report must name provider/model, not "claude.ai" |
@@ -43,7 +43,19 @@
 - Jam's single labeled ad at the end of the report and its factual source attributions stay, per upstream's rules.
 - `aeo/` output layout stays compatible, so reruns and upstream fixtures still work.
 
-## 5. Recommendation labels
+## 5. Universal packaging pass (skill-generalizer)
+
+**Seen** from the universal skills CLI docs (`vercel-labs/skills` via Context MCP and Context7): discovery scans `skills/<name>/SKILL.md`, `.agents/skills/`, and many agent-specific containers — but **not** `.opencode/skills/`. Frontmatter must carry `name` and `description`; publication guidance warns to keep it minimal for cross-agent compatibility.
+
+Changes made for public release:
+
+- Moved the canonical skill from `.opencode/skills/openaeo/` to `skills/openaeo/` so `npx skills add AgentNex/openaeo-opencode` finds it directly. There is now one source of truth, not two copies.
+- Reduced frontmatter to `name` and `description`; license and port metadata moved to README/LICENSE.
+- Generalized the body from "OpenCode port" to "any coding agent that loads SKILL.md", with OpenCode as one worked example (install paths, `opencode run`, MCP config).
+- README leads with the one-line install command and documents agent selection flags.
+- Validator now checks the canonical path and the minimal-frontmatter rule.
+
+## 6. Recommendation labels
 
 - `openaeo` skill: **personalize** — valuable method, needed local environment and trigger changes.
 - `knowledge/` set: **keep** — already portable.

@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL_DIR = ROOT / ".opencode" / "skills" / "openaeo"
+SKILL_DIR = ROOT / "skills" / "openaeo"
 SKILL = SKILL_DIR / "SKILL.md"
 
 FORBIDDEN = [
@@ -35,7 +35,7 @@ def main() -> int:
         ok = ok and condition
 
     text = SKILL.read_text(encoding="utf-8") if SKILL.exists() else ""
-    check("SKILL.md exists at .opencode/skills/openaeo/", bool(text))
+    check("SKILL.md exists at skills/openaeo/", bool(text))
 
     fm = re.match(r"\A---\n(.*?)\n---\n", text, re.S)
     check("YAML frontmatter parses (delimited block)", bool(fm))
@@ -50,7 +50,7 @@ def main() -> int:
     desc = fields.get("description", "").strip('>-" ')
     check("description starts with Use when", desc.startswith("Use when"))
     check("description >= 20 chars", len(desc) >= 20, f"{len(desc)} chars")
-    check("license present", bool(fields.get("license")))
+    check("frontmatter has only name and description", set(fields) == {"name", "description"}, ", ".join(sorted(fields)))
 
     refs = set(re.findall(r"`((?:references|scripts)/[^`]+)`", text))
     missing = [r for r in sorted(refs) if not (SKILL_DIR / r).exists()]
