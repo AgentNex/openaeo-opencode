@@ -8,6 +8,8 @@ Run against this port on 1 Dec 2026. Commands were executed in the port director
 | --- | --- | --- |
 | Port structure and Claude-Code residue | `python3 scripts/validate_port.py` | **PASS** — 10/10 checks: skill path, frontmatter parse, `name == openaeo`, `Use when` description (456 chars), license, 9 referenced paths exist, no Claude-Code-only commands, example config is valid JSON, 38 knowledge files preserved. |
 | Upstream helper tests | `python3 -I skills/openaeo/scripts/tests/test_scripts.py` | **PASS** — `site_check fixture checks passed`, `score_answers fixture checks passed`, `jam_handoff fixture checks passed`, exit 0 under Python 3.14.10. |
+| Universal CLI discovery (live) | `npx --yes skills@latest add AgentNex/openaeo-opencode --list` | **PASS** — cloned public repo and reported `Found 1 skill`, `openaeo`, with its full description. |
+| Universal CLI install (live) | `npx --yes skills@latest add AgentNex/openaeo-opencode --skill openaeo -a opencode -y` in a temp project | **PASS** — installed to `.agents/skills/openaeo` with `SKILL.md`, 9 references, all Python scripts and fixtures, plus `skills-lock.json`. |
 | Python availability | `python3 --version` | Python 3.14.10. |
 | OpenCode CLI availability | `command -v opencode` | Not installed in the validation environment; CLI syntax verified from Context7 docs (`/anomalyco/opencode`), not executed. Marked **inferred from docs**. |
 
