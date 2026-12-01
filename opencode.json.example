@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-sonnet-5-5",
+  "skills": ["/absolute/path/to/openaeo-opencode/.opencode/skills"],
+  "mcp": {
+    "servers": {
+      "jam": {
+        "type": "remote",
+        "url": "https://api.spreadjam.com/mcp",
+        "headers": {
+          "Authorization": "Bearer {env:JAM_API_KEY}"
+        },
+        "disabled": true
+      }
+    }
+  }
+}
